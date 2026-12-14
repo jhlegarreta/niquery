@@ -132,7 +132,7 @@ jobs:
       - name: Show tox config
         run: tox c
       - name: Run tox
-        run: tox -v --exit-and-dump-after 1200
+        run: tox -r -v --exit-and-dump-after 1200
       - uses: codecov/codecov-action@v6
         if: ${{ always() }}
         with:
@@ -161,4 +161,4 @@ jobs:
       - name: Show tox config (this call)
         run: tox c -e ${{ matrix.check }}
       - name: Run check
-        run: tox -e ${{ matrix.check }}
+        run: tox -r -e ${{ matrix.check }}
