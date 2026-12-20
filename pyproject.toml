@@ -109,6 +109,10 @@ version-file = "src/niquery/_version.py"
 # Developer tool configurations
 #
 
+[tool.mypy]
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+warn_unreachable = true
+
 [[tool.mypy.overrides]]
 module = [
   "joblib",

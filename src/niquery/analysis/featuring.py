@@ -27,12 +27,12 @@ import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-import boto3  # type: ignore
+import boto3  # type: ignore[import-untyped]
 import nibabel as nb
 import pandas as pd
 import requests
-from botocore import UNSIGNED  # type: ignore
-from botocore.config import Config  # type: ignore
+from botocore import UNSIGNED  # type: ignore[import-untyped]
+from botocore.config import Config  # type: ignore[import-untyped]
 from tqdm import tqdm
 
 from niquery.data.remotes import BUCKET, REMOTES
