@@ -164,11 +164,21 @@ quote-style = "double"
 known-first-party=["niquery"]
 
 [tool.pytest.ini_options]
+minversion = "6.0"
 pythonpath = "src/ test/"
 norecursedirs = [".*", "_*"]
-addopts = "-v --doctest-modules"
+addopts = [
+  "-v",
+  "--doctest-modules",
+  "--strict-config",
+  "--strict-markers",
+]
 doctest_optionflags = "ALLOW_UNICODE NORMALIZE_WHITESPACE ELLIPSIS"
-env = "PYTHONHASHSEED=0"
+xfail_strict = true
+log_level = "INFO"
+testpaths = [
+  "test",
+]
 
 [tool.coverage.run]
 branch = true
