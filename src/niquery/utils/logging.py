@@ -57,8 +57,7 @@ def configure_logging(dirname: Path, filename: str) -> None:
     dirname : :obj:`~pathlib.Path`
         Directory where to save the logfile.
     filename : :obj:`~pathlib.Path`
-        Filename. Will be appended to the package name to create the log
-        filename.
+        Filename, appended to the package name to create the log filename.
     """
 
     file_rootname = _create_log_file_rootname(filename)
