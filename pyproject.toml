@@ -36,6 +36,10 @@ Repository = "https://github.com/nipreps/niquery.git"
 NiPreps = "https://www.nipreps.org/"
 
 [project.optional-dependencies]
+
+
+[dependency-groups]
+# Development, testing, typing, docs, and benchmarking (not published as extras)
 doc = [
   "attrs>=20.1.0",
   "furo>=2024.01.29",
@@ -74,9 +78,15 @@ types = [
 ]
 
 # Aliases
-docs = ["niquery[doc]"]
-tests = ["niquery[test]"]
-all = ["niquery[dev,doc,test,types]"]
+# Composed groups using PEP 735 includes (instead of self-package extras)
+docs = [{ include-group = "doc" }]
+tests = [{ include-group = "test" }]
+all = [
+  { include-group = "doc" },
+  { include-group = "dev" },
+  { include-group = "test" },
+  { include-group = "types" },
+]
 
 [project.scripts]
 niquery = "niquery.cli.run:cli"
