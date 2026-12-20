@@ -292,7 +292,7 @@ def filter_on_run_contribution(df: pd.DataFrame, contrib_thr: int, seed: int) ->
                 else x.assign(**{DATASETID: x.name})
             ),
             include_groups=False,
-        )  # type: ignore
+        )  # type: ignore[call-arg]
         .reset_index(drop=True)
     )
 
