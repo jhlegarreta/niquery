@@ -21,6 +21,7 @@ defaults:
 # Force tox and pytest to use color
 env:
   FORCE_COLOR: true
+  PYTHONHASHSEED: "0"
   TEST_DATA_HOME: /home/runner/niquery-tests/
   NIQUERY_WERRORS: 1
   TEST_DATA_REPO: https://gin.g-node.org/jhlegarreta/tests-niquery.git
