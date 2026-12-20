@@ -12,6 +12,10 @@ research hypothesis testing.
    :target: https://github.com/nipreps/niquery/blob/main/LICENSE
    :alt: License
 
+.. image:: https://github.com/nipreps/niquery/actions/workflows/sp-review.yml/badge.svg
+   :target: https://github.com/nipreps/niquery/actions/workflows/sp-review.yml
+   :alt: Scientific Python Review
+
 .. image:: https://img.shields.io/pypi/v/niquery.svg
    :target: https://pypi.python.org/pypi/niquery/
    :alt: Latest Version
