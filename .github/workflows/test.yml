@@ -83,9 +83,10 @@ jobs:
 #            datalad get -r -J4 *
 #          fi
       - name: Debug cache hit value
+        env:
+          CACHE_HIT: ${{ steps.test-data.outputs.cache-hit }}
         run: |
-          echo "Cache hit: ${{ steps.test-data.outputs.cache-hit }}"
-          echo steps.test-data.outputs.cache-hit
+          echo "Cache hit: $CACHE_HIT"
       - name: Clone the GIN repository
         if: steps.test-data.outputs.cache-hit != 'true'
         run: |
