@@ -87,7 +87,9 @@ def cli() -> None:
 @click.argument("remote", type=click.STRING)
 @click.argument("out_filename", type=click.Path(dir_okay=False, path_type=Path))
 @force_output
-def index(remote, out_filename, force) -> None:  ## Stores tasks (specific to fMRI) (open issue)
+def index(
+    remote: str, out_filename: Path, force: bool
+) -> None:  ## Stores tasks (specific to fMRI) (open issue)
     """Index existing dataset information from a remote server.
 
     The remote server needs to offer a GraphQL API.
@@ -149,7 +151,13 @@ def index(remote, out_filename, force) -> None:  ## Stores tasks (specific to fM
     type=str,
 )
 @force_output
-def collect(in_filename, out_dirname, species, modality, force) -> None:
+def collect(
+    in_filename: Path,
+    out_dirname: Path,
+    species: tuple[str, ...],
+    modality: tuple[str, ...],
+    force: bool,
+) -> None:
     """Collect datasets' file information using the remotes and IDs read from
     the input file.
 
@@ -234,7 +242,7 @@ def collect(in_filename, out_dirname, species, modality, force) -> None:
     type=str,
 )
 @force_output
-def analyze(in_dirname, out_dirname, suffix, force) -> None:
+def analyze(in_dirname: Path, out_dirname: Path, suffix: tuple[str, ...], force: bool) -> None:
     """Analyze modality-specific files in datasets to extract relevant features.
 
     Analyzes the modality-specific data files contained in the records of each
@@ -335,14 +343,14 @@ def analyze(in_dirname, out_dirname, suffix, force) -> None:
 )
 @force_output
 def select(
-    in_dirname,
-    out_filename,
-    seed,
-    total_runs,
-    contr_fraction,
-    min_timepoints,
-    max_timepoints,
-    force,
+    in_dirname: Path,
+    out_filename: Path,
+    seed: int,
+    total_runs: int,
+    contr_fraction: float,
+    min_timepoints: int,
+    max_timepoints: int,
+    force: bool,
 ) -> None:  ## Generalize name or approach to allow other modalities (open issue)
     """Select relevant BOLD runs based on constraints.
 
@@ -426,7 +434,7 @@ def select(
 @click.argument("out_dirname", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.argument("name")
 @force_output
-def aggregate(in_filename, out_dirname, name, force) -> None:
+def aggregate(in_filename: Path, out_dirname: Path, name: str, force: bool) -> None:
     """Aggregate NIfTI files listed in the input file into a new DataLad
     dataset.
 

@@ -25,7 +25,7 @@ import re
 from pathlib import Path
 
 
-def filter_non_conforming_ds(dirname: Path) -> dict:
+def filter_non_conforming_ds(dirname: Path) -> dict[str, Path]:
     r"""Filter non-conforming datasets based on their name.
 
     Consider only files that have the 'ds\d{6}\.tsv' pattern (e.g.

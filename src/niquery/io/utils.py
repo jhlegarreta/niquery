@@ -21,7 +21,9 @@
 #     https://www.nipreps.org/community/licensing/
 #
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -45,7 +47,9 @@ def append_label_to_filename(in_filename: Path, label: str) -> Path:
     return in_filename.with_name(in_filename.stem + f"_{label}" + in_filename.suffix)
 
 
-def write_dataset_file_lists(file_dict: dict, dirname: Path, sep: str) -> None:
+def write_dataset_file_lists(
+    file_dict: Mapping[str, Sequence[dict[str, Any] | pd.Series]], dirname: Path, sep: str
+) -> None:
     """Write each dataset's list of files to a TSV file.
 
     Writes each file list as a TSV named <dataset_id>.tsv, and uses dict keys as
@@ -71,7 +75,7 @@ def write_dataset_file_lists(file_dict: dict, dirname: Path, sep: str) -> None:
         df.to_csv(fname, sep=sep, index=False)
 
 
-def write_dataset_paths(dataset_paths: list, fname: Path, sep: str) -> None:
+def write_dataset_paths(dataset_paths: list[dict[str, Any]], fname: Path, sep: str) -> None:
     """Write dataset tag dictionaries to a TSV file.
 
     Parameters
@@ -88,7 +92,7 @@ def write_dataset_paths(dataset_paths: list, fname: Path, sep: str) -> None:
     df.to_csv(fname, sep=sep, index=False)
 
 
-def write_dataset_tags(dataset_tags: list, fname: Path, sep: str) -> None:
+def write_dataset_tags(dataset_tags: list[dict[str, Any]], fname: Path, sep: str) -> None:
     """Write dataset tag dictionaries to a TSV file.
 
     Parameters

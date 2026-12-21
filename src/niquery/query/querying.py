@@ -24,6 +24,7 @@
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any, cast
 
 import pandas as pd
 import requests
@@ -51,7 +52,7 @@ MAX_QUERY_SIZE = 100
 """Maximum page size."""
 
 
-def fetch_page(gql_url: str, after_cursor: str | None = None) -> dict:
+def fetch_page(gql_url: str, after_cursor: str | None = None) -> dict[str, Any]:
     """Fetch a single page of datasets from a remote server via its URL.
 
     The remote server needs to offer a GraphQL API.
@@ -106,10 +107,10 @@ def fetch_page(gql_url: str, after_cursor: str | None = None) -> dict:
         gql_url, headers=HEADERS, json={"query": query, "variables": variables}
     )
     response.raise_for_status()
-    return response.json()["data"]["datasets"]
+    return cast(dict[str, Any], response.json()["data"]["datasets"])
 
 
-def get_cursors(remote: str) -> list:
+def get_cursors(remote: str) -> list[tuple[str, str | None]]:
     """Serially walk through the entire dataset list from the given remote to
     collect all pagination cursors.
 
@@ -134,8 +135,8 @@ def get_cursors(remote: str) -> list:
     gql_url = REMOTES[remote][GRAPHQL_URL]
     logging.info(f"Querying {gql_url}...")
 
-    cursors = [(remote, None)]
-    current_cursor = None
+    cursors: list[tuple[str, str | None]] = [(remote, None)]
+    current_cursor: str | None = None
     with tqdm(desc="Discovering cursors", unit="page") as pbar:
         while True:
             data = fetch_page(gql_url, current_cursor)
@@ -149,7 +150,9 @@ def get_cursors(remote: str) -> list:
     return cursors
 
 
-def fetch_pages(cursors: list, max_workers: int = 8) -> list:
+def fetch_pages(
+    cursors: list[tuple[str, str | None]], max_workers: int = 8
+) -> list[dict[str, Any]]:
     """Fetch all dataset pages in parallel using a precomputed list of cursors.
 
     Parameters
@@ -165,7 +168,7 @@ def fetch_pages(cursors: list, max_workers: int = 8) -> list:
         List of datasets.
     """
 
-    results: list[dict] = []
+    results: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {
             executor.submit(fetch_page, REMOTES[cursor[0]][GRAPHQL_URL], cursor[1]): cursor
@@ -188,7 +191,7 @@ def fetch_pages(cursors: list, max_workers: int = 8) -> list:
     return results
 
 
-def edges_to_dataframe(edges: list) -> pd.DataFrame:
+def edges_to_dataframe(edges: list[dict[str, Any]]) -> pd.DataFrame:
     """Convert a list of dataset edges (GraphQL response) into a pandas DataFrame.
 
     Returned values are sorted by the dataset 'id'.
@@ -208,23 +211,27 @@ def edges_to_dataframe(edges: list) -> pd.DataFrame:
 
     rows = []
     for item in edges:
-        if item is None:
+        if not item:
             continue
-        node = item["node"]
-        snapshot = node.get("latestSnapshot", {})
+
+        node = item.get("node")
+        if not node:
+            continue
+
+        metadata = node.get("metadata") or {}
+        snapshot = node.get("latestSnapshot") or {}
+        description = snapshot.get("description") or {}
+        summary = snapshot.get("summary") or {}
+
         row = {
             REMOTE.lower(): node.get(REMOTE),
             ID.lower(): node.get(ID),
             NAME.lower(): node.get(NAME, None),
-            SPECIES.lower(): node.get("metadata", None).get(SPECIES),
+            SPECIES.lower(): metadata.get(SPECIES),
             TAG.lower(): snapshot.get(TAG),
-            DATASET_DOI.lower(): snapshot.get("description", {}).get(DATASET_DOI),
-            MODALITIES.lower(): snapshot.get("summary", {}).get(MODALITIES)
-            if snapshot.get("summary")
-            else None,
-            TASKS.lower(): snapshot.get("summary", {}).get(TASKS)
-            if snapshot.get("summary")
-            else None,
+            DATASET_DOI.lower(): description.get(DATASET_DOI),
+            MODALITIES.lower(): summary.get(MODALITIES),
+            TASKS.lower(): summary.get(TASKS),
         }
         rows.append(row)
 
@@ -235,7 +242,11 @@ def edges_to_dataframe(edges: list) -> pd.DataFrame:
 
 
 def post_with_retry(
-    url: str, headers: dict, payload: dict, retries: int = 5, backoff: float = 1.5
+    url: str,
+    headers: dict[str, str],
+    payload: dict[str, Any],
+    retries: int = 5,
+    backoff: float = 1.5,
 ) -> requests.Response | None:
     """Post an HTTP request with retrying.
 
@@ -290,7 +301,7 @@ def post_with_retry(
 
 def query_snapshot_files(
     gql_url: str, dataset_id: str, snapshot_tag: str, tree: str | None = None
-) -> list:
+) -> list[dict[str, Any]]:
     """Query the list of files at a specific level of a dataset snapshot.
 
     Parameters
@@ -342,12 +353,16 @@ def query_snapshot_files(
         logging.warning(f"No snapshot returned for {dataset_id}:{snapshot_tag}")
         return []
 
-    return snapshot.get("files", []) or []
+    return cast(list[dict[str, Any]], snapshot.get("files", []) or [])
 
 
 def query_snapshot_tree(
-    gql_url: str, dataset_id: str, snapshot_tag: str, tree: str | None = None, parent_path=""
-) -> list:
+    gql_url: str,
+    dataset_id: str,
+    snapshot_tag: str,
+    tree: str | None = None,
+    parent_path: str = "",
+) -> list[dict[str, Any]]:
     """Recursively query all files in a dataset snapshot.
 
     Parameters
@@ -393,7 +408,7 @@ def query_snapshot_tree(
     return all_files
 
 
-def query_dataset_files(gql_url: str, dataset_id: str, snapshot_tag: str) -> list:
+def query_dataset_files(gql_url: str, dataset_id: str, snapshot_tag: str) -> list[dict[str, Any]]:
     """Retrieve all files for a given dataset snapshot.
 
     This function takes a dataset metadata dictionary (typically a row from a
@@ -436,7 +451,9 @@ def query_dataset_files(gql_url: str, dataset_id: str, snapshot_tag: str) -> lis
     return files
 
 
-def query_datasets(df: pd.DataFrame, max_workers: int = 8) -> tuple:
+def query_datasets(
+    df: pd.DataFrame, max_workers: int = 8
+) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
     """Perform file queries over a DataFrame of datasets.
 
     Parameters

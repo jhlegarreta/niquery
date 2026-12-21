@@ -21,6 +21,9 @@
 #     https://www.nipreps.org/community/licensing/
 #
 
+from pathlib import Path
+
+import pandas as pd
 from datalad.api import Dataset  # type: ignore[import-untyped]
 from datalad.support.exceptions import IncompleteResultsError  # type: ignore[import-untyped]
 
@@ -30,7 +33,9 @@ from niquery.utils.decorators import require_datalad
 
 
 @require_datalad
-def fetch_datalad_remote_files(df, out_dirname, dataset_name) -> tuple:
+def fetch_datalad_remote_files(
+    df: pd.DataFrame, out_dirname: Path, dataset_name: str
+) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     """Fetch files from remote DataLad datasets.
 
     Downloads only the files listed in the provided DataFrame instance. The
@@ -80,8 +85,10 @@ def fetch_datalad_remote_files(df, out_dirname, dataset_name) -> tuple:
 
     # Loop over remote, dataset pairs
     for (remote, dataset_id), file_list in grouped:
+        remote = str(remote)
+        dataset_id = str(dataset_id)
         ds_url = REMOTES[remote][DS_TEMPLATE].format(DATASET_ID=dataset_id)
-        ds_path = aggr_ds_path / str(dataset_id)
+        ds_path = aggr_ds_path / dataset_id
         if not ds_path.exists():
             ds = aggr_ds.clone(source=ds_url, path=str(ds_path))
         else:
