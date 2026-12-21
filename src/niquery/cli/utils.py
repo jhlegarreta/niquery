@@ -23,11 +23,12 @@
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import click
 
 
-def force_output(f: Callable) -> Callable:
+def force_output(f: Callable[..., Any]) -> Callable[..., Any]:
     """Create a click option to add the ``--force / -f`` flag to a command.
 
     Creates a Click command decorator to add an option that can be used to
@@ -55,7 +56,7 @@ def force_output(f: Callable) -> Callable:
     )(f)
 
 
-def verify_output_path(path: Path, overwrite: bool = False):
+def verify_output_path(path: Path, overwrite: bool = False) -> None:
     """Verify whether the output path already exists or is non-empty.
 
     Verifies whether a path exists (if a file) or whether it is not empty

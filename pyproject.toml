@@ -120,8 +120,13 @@ version-file = "src/niquery/_version.py"
 #
 
 [tool.mypy]
+strict = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 warn_unreachable = true
+exclude = [
+  "^docs/",
+  "^test/",
+]
 
 [[tool.mypy.overrides]]
 module = [

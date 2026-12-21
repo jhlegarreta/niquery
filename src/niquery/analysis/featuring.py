@@ -26,6 +26,7 @@ import io
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from typing import Any
 
 import boto3  # type: ignore[import-untyped]
 import nibabel as nb
@@ -107,7 +108,7 @@ def get_nii_timepoints_s3(bucket: str, filename: str) -> int:
     """
 
     header = get_nii_header_s3(bucket, filename)
-    return header["dim"][4]
+    return int(header["dim"][4])
 
 
 def get_nii_header_url(url: str) -> nb.nifti1.Nifti1Header:
@@ -152,10 +153,12 @@ def get_nii_timepoints_url(url: str) -> int:
     """
 
     header = get_nii_header_url(url)
-    return header["dim"][4]
+    return int(header["dim"][4])
 
 
-def extract_volume_features(files: dict, max_workers: int = 8) -> tuple:
+def extract_volume_features(
+    files: dict[str, pd.DataFrame], max_workers: int = 8
+) -> tuple[dict[str, list[pd.Series]], list[dict[str, Any]]]:
     """Extract the number of volumes.
 
     Extracts the number of volumes for all files runs in each dataset.

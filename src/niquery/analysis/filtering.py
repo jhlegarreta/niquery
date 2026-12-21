@@ -24,7 +24,9 @@
 import ast
 import logging
 import re
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 import pandas as pd
 from tqdm import tqdm
@@ -46,7 +48,7 @@ from niquery.utils.attributes import (
 )
 
 
-def filter_species_datasets(df: pd.DataFrame, species: str | list) -> pd.Series:
+def filter_species_datasets(df: pd.DataFrame, species: str | Sequence[str]) -> pd.Series:
     """Filter non-relevant species data records.
 
     Filters datasets whose 'species' field does not contain one of items in
@@ -56,7 +58,7 @@ def filter_species_datasets(df: pd.DataFrame, species: str | list) -> pd.Series:
     ----------
     df : :obj:`~pandas.DataFrame`
         Dataset records.
-    species : :obj:`str` or :obj:`list`
+    species : :obj:`str` or :obj:`Sequence`
         Species to consider (case-insensitive).
 
     Returns
@@ -71,7 +73,7 @@ def filter_species_datasets(df: pd.DataFrame, species: str | list) -> pd.Series:
     return df[SPECIES].str.lower().isin(species)
 
 
-def filter_modality_datasets(df: pd.DataFrame, modality: str | list) -> pd.Series:
+def filter_modality_datasets(df: pd.DataFrame, modality: str | Sequence[str]) -> pd.Series:
     """Filter non-relevant modality data records.
 
     Filters datasets whose 'modalities' field does not contain one of items in
@@ -81,7 +83,7 @@ def filter_modality_datasets(df: pd.DataFrame, modality: str | list) -> pd.Serie
     ----------
     df : :obj:`~pandas.DataFrame`
         Dataset records.
-    modality : :obj:`str` or :obj:`list`
+    modality : :obj:`str` or :obj:`Sequence`
         Modalities to consider (case-insensitive).
 
     Returns
@@ -103,7 +105,7 @@ def filter_modality_datasets(df: pd.DataFrame, modality: str | list) -> pd.Serie
 
 
 def filter_nonrelevant_datasets(
-    df: pd.DataFrame, species: str | list, modality: str | list
+    df: pd.DataFrame, species: str | Sequence[str], modality: str | Sequence[str]
 ) -> pd.DataFrame:
     """Filter non-relevant data records.
 
@@ -113,9 +115,9 @@ def filter_nonrelevant_datasets(
     ----------
     df : :obj:`~pandas.DataFrame`
         Dataset records.
-    species : :obj:`str` or :obj:`list`
+    species : :obj:`str` or :obj:`Sequence`
         Species to consider (case-insensitive).
-    modality : :obj:`str` or :obj:`list`
+    modality : :obj:`str` or :obj:`Sequence`
         Modalities to consider (case-insensitive).
 
     Returns
@@ -138,7 +140,7 @@ def filter_nonrelevant_datasets(
     return df[species_mask & modality_mask]
 
 
-def filter_modality_records(fname: str, sep: str, suffix: str | list) -> pd.DataFrame:
+def filter_modality_records(fname: str, sep: str, suffix: str | Sequence[str]) -> pd.DataFrame:
     """Keep records where the filename matches the provided modality naming convention.
 
     Following the
@@ -153,7 +155,7 @@ def filter_modality_records(fname: str, sep: str, suffix: str | list) -> pd.Data
         be inspected.
     sep : :obj:`str`
         Separator.
-    suffix : :obj:`str` or :obj:`list`
+    suffix : :obj:`str` or :obj:`Sequence`
         Suffix of the relevant files.
 
     Returns
@@ -183,8 +185,8 @@ def filter_modality_records(fname: str, sep: str, suffix: str | list) -> pd.Data
 
 
 def identify_modality_files(
-    datasets: dict, sep: str, suffix: str | list, max_workers: int = 8
-) -> dict:
+    datasets: Mapping[str, str | Path], sep: str, suffix: str | Sequence[str], max_workers: int = 8
+) -> dict[str, pd.DataFrame]:
     """Identify dataset files having a particular suffix.
 
     For each dataset, and following the
@@ -193,7 +195,7 @@ def identify_modality_files(
 
     Parameters
     ----------
-    datasets : :obj:`dict`
+    datasets : :obj:`Mapping`
         Dataset file information. Contains a list of datasets ids and the
         corresponding delimiter-separated files containing the list of records
         to be inspected.
@@ -216,7 +218,7 @@ def identify_modality_files(
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {
-            executor.submit(filter_modality_records, val, sep, suffix): key
+            executor.submit(filter_modality_records, str(val), sep, suffix): key
             for key, val in datasets.items()
         }
 
@@ -292,7 +294,7 @@ def filter_on_run_contribution(df: pd.DataFrame, contrib_thr: int, seed: int) ->
                 else x.assign(**{DATASETID: x.name})
             ),
             include_groups=False,
-        )  # type: ignore[call-arg]
+        )
         .reset_index(drop=True)
     )
 

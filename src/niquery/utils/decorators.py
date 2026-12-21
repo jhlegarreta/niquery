@@ -74,7 +74,7 @@ def require_datalad(func: F) -> F:
     """
 
     @functools.wraps(func)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         if not have_datalad():
             raise RuntimeError(_datalad_req_msg)
         return func(*args, **kwargs)
@@ -120,7 +120,7 @@ def require_datalad_click(func: F) -> F:
     """
 
     @functools.wraps(func)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
             return require_datalad(func)(*args, **kwargs)
         except RuntimeError as e:
