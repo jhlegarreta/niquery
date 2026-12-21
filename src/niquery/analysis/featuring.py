@@ -196,7 +196,7 @@ def extract_volume_features(
             dataset_id, rec = futures[future]
             try:
                 n_vols = future.result()
-                rec_vols = rec.copy()
+                rec_vols = rec.astype(object)
                 rec_vols[VOLS] = n_vols
                 success_results[dataset_id].append(rec_vols)
             except Exception as e:
