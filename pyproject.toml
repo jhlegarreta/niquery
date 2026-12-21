@@ -182,6 +182,7 @@ pythonpath = "src/ test/"
 norecursedirs = [".*", "_*"]
 addopts = [
   "-v",
+  "-ra",
   "--doctest-modules",
   "--strict-config",
   "--strict-markers",
