@@ -17,7 +17,7 @@ on:
 
 jobs:
   build:
-    if: "!startsWith(github.ref, 'refs/tags/') && !contains(github.event.head_commit.message, '[skip ci]')"
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -32,9 +32,10 @@ jobs:
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: ${{ matrix.python-version }}
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        lookup-only: ${{ github.event_name == 'pull_request' }}
+        lookup-only: ${{ startsWith(github.ref, 'refs/tags/') }}
         path: $HOME/.cache/pip
         key: pip-cache-v1
         restore-keys: |
